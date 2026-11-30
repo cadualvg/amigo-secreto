@@ -26,6 +26,18 @@ Abra [a interface local](http://localhost:3000). Como organizador, crie um grupo
 
 `npm run db:setup` cria as tabelas ausentes. Pode ser executado novamente no mesmo banco.
 
+## Exemplo de requisição
+
+Com o servidor local rodando, crie um grupo de teste com duas vagas:
+
+```bash
+curl -i http://localhost:3000/grupos/criar \
+  -H 'Content-Type: application/json' \
+  --data '{"nome":"Amigo Secreto de teste","quantidade_maxima_pessoas":2}'
+```
+
+A API retorna `201 Created` e um objeto `grupo`. Use `grupo.codigo` para convidar participantes e guarde `grupo.codigo_organizador` para gerenciar e sortear o grupo.
+
 ## Rotas
 
 As rotas recebem JSON e as respostas de erro incluem o campo `erro`.

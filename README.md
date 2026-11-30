@@ -2,7 +2,7 @@
 
 API REST em Node.js, Express e MySQL para criar grupos de amigo secreto, gerenciar participantes e sortear. A interface em HTML, CSS e JavaScript usa as mesmas rotas da API.
 
-[Execuções dos testes no GitHub Actions](https://github.com/cadualvg/amigo-secreto/actions/workflows/test.yml)
+[Testar demo ↗](https://amigo-secreto-production-2d77.up.railway.app/) · [Execuções dos testes no GitHub Actions](https://github.com/cadualvg/amigo-secreto/actions/workflows/test.yml)
 
 ## Regras do sorteio
 

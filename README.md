@@ -4,6 +4,12 @@ API REST em Node.js, Express e MySQL para criar grupos de amigo secreto, gerenci
 
 [Testar demo ↗](https://amigo-secreto-production-2d77.up.railway.app/) · [Execuções dos testes no GitHub Actions](https://github.com/cadualvg/amigo-secreto/actions/workflows/test.yml)
 
+## Decisões técnicas
+
+- **Um sorteio por grupo.** A transação bloqueia a linha do grupo com `SELECT ... FOR UPDATE`, fazendo uma requisição esperar pela outra. O teste dispara duas chamadas em paralelo e verifica um `201` e um `409`. [Bloqueio no MySQL](https://github.com/cadualvg/amigo-secreto/blob/1a040e6c36aad91e05d11b29c71e3bb797f19ce4/src/services/grupos.js#L4-L25) · [Teste de concorrência](https://github.com/cadualvg/amigo-secreto/blob/1a040e6c36aad91e05d11b29c71e3bb797f19ce4/test/http.integration.js#L96-L106)
+- **Gravação atômica das atribuições.** A API insere os pares e marca o grupo como sorteado na mesma transação. O teste força uma falha ao atualizar o grupo, confirma que nenhuma atribuição ficou gravada e verifica que uma nova tentativa funciona. [Gravação do sorteio](https://github.com/cadualvg/amigo-secreto/blob/1a040e6c36aad91e05d11b29c71e3bb797f19ce4/src/controllers/grupoController.js#L60-L80) · [Rollback](https://github.com/cadualvg/amigo-secreto/blob/1a040e6c36aad91e05d11b29c71e3bb797f19ce4/src/services/grupos.js#L14-L23) · [Teste de falha de gravação](https://github.com/cadualvg/amigo-secreto/blob/1a040e6c36aad91e05d11b29c71e3bb797f19ce4/test/http.integration.js#L118-L134)
+- **Regras do sorteio no domínio.** O sorteio exige um grupo completo e travado, com pelo menos duas pessoas e tamanho par. O algoritmo de Sattolo faz cada pessoa tirar outra e ser escolhida exatamente uma vez. [Validações e algoritmo](https://github.com/cadualvg/amigo-secreto/blob/1a040e6c36aad91e05d11b29c71e3bb797f19ce4/src/domain/sorteio.js#L4-L23) · [Teste das atribuições](https://github.com/cadualvg/amigo-secreto/blob/1a040e6c36aad91e05d11b29c71e3bb797f19ce4/test/sorteio.test.js#L15-L26) · [Testes das regras do grupo](https://github.com/cadualvg/amigo-secreto/blob/1a040e6c36aad91e05d11b29c71e3bb797f19ce4/test/sorteio.test.js#L37-L46)
+
 ## Regras do sorteio
 
 - O grupo aceita uma quantidade par de participantes, a partir de duas pessoas.

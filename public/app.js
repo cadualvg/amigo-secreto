@@ -19,15 +19,23 @@ for (const botao of document.querySelectorAll('.switch button')) {
   });
 }
 
-async function api(rota, dados, headers = {}) {
+async function requisitar(rota, dados, headers = {}) {
   const resposta = await fetch(rota, {
     method: dados ? 'POST' : 'GET',
     headers: dados ? { ...headers, 'Content-Type': 'application/json' } : headers,
     body: dados ? JSON.stringify(dados) : undefined
   });
   const resultado = await resposta.json().catch(() => null);
-  if (!resposta.ok || !resultado) throw new Error(resultado?.erro || 'Não foi possível concluir a operação.');
-  return resultado;
+  if (!resposta.ok || !resultado) {
+    const erro = new Error(resultado?.erro || 'Não foi possível concluir a operação.');
+    erro.status = resposta.status;
+    throw erro;
+  }
+  return { resultado, status: resposta.status };
+}
+
+async function api(rota, dados, headers) {
+  return (await requisitar(rota, dados, headers)).resultado;
 }
 
 function status(elemento, mensagem, erro = false) {
@@ -168,4 +176,105 @@ vincular(consultar, async dados => {
     codigo_pessoal: codigo(dados.get('codigo_pessoal'))
   });
   return resultado.seu_nome + ', você tirou ' + resultado.amigo_secreto + '.';
+});
+
+const iniciarDemo = selecionar('demo-iniciar');
+const consultarDemo = selecionar('demo-consultar');
+const etapasDemo = selecionar('demo-etapas');
+const mensagemDemo = selecionar('demo-status');
+const resultadoDemo = selecionar('demo-resultado');
+const rotaResultado = '/resultado/consultar';
+let consultaDemo;
+
+function registrarEtapa(titulo, rota, codigoHttp, erro) {
+  const etapa = document.createElement('li');
+  const nome = document.createElement('strong');
+  const http = document.createElement('code');
+  const detalhe = document.createElement('p');
+
+  nome.textContent = titulo;
+  http.textContent = codigoHttp ? `HTTP ${codigoHttp}` : 'Sem resposta HTTP';
+  detalhe.textContent = erro ? `POST ${rota} · ${erro}` : `POST ${rota}`;
+  etapa.toggleAttribute('data-error', Boolean(erro));
+  etapa.append(nome, http, detalhe);
+  etapasDemo.append(etapa);
+  etapasDemo.hidden = false;
+}
+
+async function etapaDemo(titulo, rota, dados) {
+  try {
+    const resposta = await requisitar(rota, dados);
+    registrarEtapa(titulo, rota, resposta.status);
+    return resposta.resultado;
+  } catch (erro) {
+    registrarEtapa(titulo, rota, erro.status, erro.message);
+    throw erro;
+  }
+}
+
+function mostrarResultadoDemo(resultado) {
+  resultadoDemo.textContent = `Resultado lido no MySQL · ${resultado.seu_nome} tirou ${resultado.amigo_secreto}.`;
+  resultadoDemo.hidden = false;
+}
+
+iniciarDemo.addEventListener('click', async () => {
+  iniciarDemo.disabled = true;
+  consultarDemo.hidden = true;
+  resultadoDemo.hidden = true;
+  etapasDemo.hidden = true;
+  etapasDemo.replaceChildren();
+  consultaDemo = undefined;
+  status(mensagemDemo, 'Executando o sorteio de exemplo…');
+
+  try {
+    const nomes = ['Ana Demo', 'Bruno Demo'];
+    const { grupo } = await etapaDemo('Grupo criado', '/grupos/criar', {
+      nome: 'Sorteio de exemplo', quantidade_maxima_pessoas: nomes.length
+    });
+    const organizador = { codigo_grupo: grupo.codigo, codigo_organizador: grupo.codigo_organizador };
+    const participantes = [];
+    for (const nome of nomes) {
+      const { participante } = await etapaDemo(`${nome} entrou no grupo`, '/participantes/entrar', {
+        codigo_grupo: grupo.codigo, nome
+      });
+      participantes.push(participante);
+    }
+
+    const consulta = { codigo_grupo: grupo.codigo, codigo_pessoal: participantes[0].codigo_pessoal };
+    try {
+      await etapaDemo('Consulta antes do sorteio', rotaResultado, consulta);
+      throw new Error('A API aceitou uma consulta antes do sorteio. O exemplo foi interrompido.');
+    } catch (erro) {
+      if (erro.status !== 400 || erro.message !== 'O sorteio ainda não foi realizado.') throw erro;
+    }
+
+    await etapaDemo('Grupo travado', '/grupos/travar', { ...organizador, travar: true });
+    const { total } = await etapaDemo('Sorteio gravado', '/grupos/sortear', organizador);
+    consultaDemo = consulta;
+    mostrarResultadoDemo(await etapaDemo('Resultado consultado', rotaResultado, consultaDemo));
+    status(mensagemDemo, `Sorteio concluído. A API confirmou ${total} atribuições gravadas no MySQL.`);
+  } catch (erro) {
+    status(mensagemDemo, erro.message, true);
+  } finally {
+    iniciarDemo.disabled = false;
+    consultarDemo.hidden = !consultaDemo;
+  }
+});
+
+consultarDemo.addEventListener('click', async () => {
+  iniciarDemo.disabled = true;
+  consultarDemo.disabled = true;
+  resultadoDemo.hidden = true;
+  status(mensagemDemo, 'Consultando o resultado gravado…');
+  try {
+    const { resultado, status: codigoHttp } = await requisitar(rotaResultado, consultaDemo);
+    mostrarResultadoDemo(resultado);
+    status(mensagemDemo, `Nova consulta à API · HTTP ${codigoHttp}.`);
+  } catch (erro) {
+    const codigoHttp = erro.status ? `HTTP ${erro.status}. ` : '';
+    status(mensagemDemo, codigoHttp + erro.message, true);
+  } finally {
+    iniciarDemo.disabled = false;
+    consultarDemo.disabled = false;
+  }
 });

@@ -4,6 +4,10 @@ API REST em Node.js, Express e MySQL para criar grupos de amigo secreto, gerenci
 
 [Testar demo ↗](https://amigo-secreto-production-2d77.up.railway.app/) · [Execuções dos testes no GitHub Actions](https://github.com/cadualvg/amigo-secreto/actions/workflows/test.yml)
 
+## Sorteio de exemplo
+
+Na demo, clique em **Executar sorteio de exemplo**. A tela cria um grupo com dois participantes fictícios e mostra as rotas chamadas e os códigos HTTP recebidos. Uma consulta antes do sorteio recebe `400` com a mensagem da API. Em seguida, a interface trava o grupo, executa o sorteio (`201`) e consulta no MySQL o resultado individual (`200`). **Consultar resultado novamente** faz uma nova requisição ao backend para ler o mesmo registro.
+
 ## Decisões técnicas
 
 - **Um sorteio por grupo.** A transação bloqueia a linha do grupo com `SELECT ... FOR UPDATE`, fazendo uma requisição esperar pela outra. O teste dispara duas chamadas em paralelo e verifica um `201` e um `409`. [Bloqueio no MySQL](https://github.com/cadualvg/amigo-secreto/blob/1a040e6c36aad91e05d11b29c71e3bb797f19ce4/src/services/grupos.js#L4-L25) · [Teste de concorrência](https://github.com/cadualvg/amigo-secreto/blob/1a040e6c36aad91e05d11b29c71e3bb797f19ce4/test/http.integration.js#L96-L106)

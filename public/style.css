@@ -74,6 +74,18 @@ button:disabled { cursor: default; opacity: 0.56; }
 .status:empty { margin: 0; }
 .status[data-error] { color: #9b2738; }
 
+.demo { margin-top: 16px; border-color: #b8a8d1; }
+.demo h2 { margin-bottom: 6px; }
+.demo > p:first-of-type { margin: 0 0 12px; max-width: 62ch; color: var(--muted); }
+.demo-etapas { list-style-position: inside; margin: 12px 0 0; padding: 0; }
+.demo-etapas li { padding: 8px 0; border-top: 1px solid var(--line); }
+.demo-etapas li[data-error] { color: #9b2738; }
+.demo-etapas strong { font-size: 0.9rem; }
+.demo-etapas code { margin-inline-start: 6px; font-size: 0.79rem; }
+.demo-etapas li[data-error] code { color: #9b2738; background: #fbe8eb; }
+.demo-etapas p { margin: 3px 0 0; font-size: 0.84rem; overflow-wrap: anywhere; }
+.demo-resultado { margin: 8px 0 0; padding: 10px 12px; border-radius: 6px; background: var(--tint); font-weight: 650; }
+
 .group { grid-column: 1 / -1; }
 .group-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; }
 .group-header h2 { margin-bottom: 4px; overflow-wrap: anywhere; }

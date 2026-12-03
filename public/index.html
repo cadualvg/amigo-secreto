@@ -22,6 +22,18 @@
       </div>
     </header>
 
+    <section class="card demo" aria-labelledby="demo-titulo">
+      <h2 id="demo-titulo">Sorteio de exemplo</h2>
+      <p>Use dois participantes fictícios para acompanhar uma consulta rejeitada pela API, a gravação no MySQL e a leitura do resultado salvo.</p>
+      <div class="controls">
+        <button id="demo-iniciar" class="primary" type="button">Executar sorteio de exemplo</button>
+        <button id="demo-consultar" type="button" hidden>Consultar resultado novamente</button>
+      </div>
+      <p id="demo-status" class="status" role="status"></p>
+      <ol id="demo-etapas" class="demo-etapas" aria-label="Chamadas da API" hidden></ol>
+      <p id="demo-resultado" class="demo-resultado" hidden></p>
+    </section>
+
     <nav aria-label="Escolher função" class="switch">
       <button type="button" aria-controls="organizador" aria-pressed="true">Organizador</button>
       <button type="button" aria-controls="participante" aria-pressed="false">Participante</button>
